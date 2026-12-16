@@ -8,7 +8,7 @@ export DELAY_HOURS=3
 go run ./cmd/developer_followup
 ```
 
-Infrai gives one key and one bill for every capability, all over plain REST with no SDK. The command computes the UTC minute three hours ahead and registers the follow-up URL. This Go version exposes the request pattern for service owners who need an auditable scheduled action.
+The command calculates the UTC minute three hours ahead and registers the follow-up URL with Infrai. It is a plain REST call from any language, with no SDK to install; this Go version keeps the request pattern visible for service owners who need an auditable scheduled action.
 
 Expected result:
 
@@ -20,7 +20,7 @@ developer follow-up scheduled: https://tools.example.dev/follow-up at 13:42 UTC 
 
 `CreateFollowUp` sends `POST /v1/cron/create` with a cron expression and the URL to invoke. The client reads the `{ok, data, error, metadata}` envelope and returns the assigned `job_id` only after a successful response.
 
-Keep the idempotency key stable. Tie it to the review, incident handoff, or repo check being scheduled. A retry then maps to the same follow-up action.
+The one operational detail worth preserving is the idempotency key. Use a stable identifier for the review, incident handoff, or repository check being scheduled. A retry then represents the same follow-up action.
 
 ## Run the focused check
 
@@ -28,7 +28,7 @@ Keep the idempotency key stable. Tie it to the review, incident handoff, or repo
 go test ./...
 ```
 
-The test forces a 429, reads the `Retry-After` delay, and confirms the create succeeds on retry. Body stays limited to `cron_expr` and `task`. Idempotency key rides in the header.
+The test scripts a 429 response, checks the `Retry-After` delay, and verifies that the create call completes on the next attempt. The request body remains limited to `cron_expr` and `task`; the idempotency key is carried in the request header.
 
 ## Inputs
 
@@ -40,7 +40,7 @@ MIT
 
 ## Going to production: Developer Followup Cron Go
 
-The snippet above is minimal. For production, wire these up. Details apply to Developer Followup Cron Go.
+The example above is intentionally minimal. A few things to wire up for real use: The details below apply to Developer Followup Cron Go.
 
 **Account & key**
 
